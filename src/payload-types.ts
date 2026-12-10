@@ -72,6 +72,9 @@ export interface Config {
     posts: Post;
     pages: Page;
     services: Service;
+    locations: Location;
+    industries: Industry;
+    'seller-categories': SellerCategory;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +87,9 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
+    locations: LocationsSelect<false> | LocationsSelect<true>;
+    industries: IndustriesSelect<false> | IndustriesSelect<true>;
+    'seller-categories': SellerCategoriesSelect<false> | SellerCategoriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -184,6 +190,14 @@ export interface Post {
   slug: string;
   excerpt?: string | null;
   coverImage?: (number | null) | Media;
+  /**
+   * Shown on the post card and article. Leave blank to fall back to the Ativa brand author.
+   */
+  author?: {
+    name?: string | null;
+    role?: string | null;
+    avatar?: (number | null) | Media;
+  };
   /**
    * Rich text body for posts written here.
    */
@@ -381,6 +395,406 @@ export interface Service {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Location landing pages (e.g. "Local SEO in Los Angeles"). Add City + State + Title to publish a new page — everything else is optional and falls back to premium default copy on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations".
+ */
+export interface Location {
+  id: number;
+  /**
+   * e.g. Los Angeles
+   */
+  city: string;
+  /**
+   * e.g. California
+   */
+  state: string;
+  /**
+   * Two-letter code, e.g. CA. Used in URLs and labels.
+   */
+  stateCode?: string | null;
+  /**
+   * The service this location page is about.
+   */
+  service?:
+    | (
+        | 'Local SEO'
+        | 'National SEO'
+        | 'eCommerce SEO'
+        | 'Enterprise SEO'
+        | 'Pay Per Click (PPC)'
+        | 'Social Media Marketing'
+        | 'Website Design & Development'
+      )
+    | null;
+  /**
+   * Page + browser title, e.g. "Local SEO Services in Los Angeles". Also the card title.
+   */
+  title: string;
+  /**
+   * URL path under /locations. Leave blank to auto-build from city, state code and service.
+   */
+  slug: string;
+  /**
+   * Optional hero image. Falls back to a themed default.
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * One-line hero statement. Optional — a city-specific default is used if blank.
+   */
+  tagline?: string | null;
+  /**
+   * Optional. Leave blank to use default copy.
+   */
+  overview?: {
+    /**
+     * Large lead sentence.
+     */
+    lead?: string | null;
+    /**
+     * Supporting paragraph.
+     */
+    body?: string | null;
+  };
+  /**
+   * Neighbourhoods / nearby areas shown on the page. Optional.
+   */
+  areasServed?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Blank = a sensible default list for the chosen service.
+   */
+  features?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Blank = default stats. Value is free text, e.g. "150%", "3x", "4.8".
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Blank = default city FAQs.
+   */
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Lower numbers show first in the directory.
+   */
+  order?: number | null;
+  /**
+   * Overrides the default <title> and meta description for this page.
+   */
+  seo?: {
+    /**
+     * Meta title (~60 chars). Falls back to the page title.
+     */
+    title?: string | null;
+    /**
+     * Meta description (~155 chars).
+     */
+    description?: string | null;
+    /**
+     * Open Graph / social share image (1200x630).
+     */
+    image?: (number | null) | Media;
+    noIndex?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Industries we serve. Add a Title to publish a top-level industry; set a Parent to make it a sub-industry. Everything else is optional and falls back to premium default copy on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  /**
+   * e.g. "Manufacturing" or "Automotive".
+   */
+  title: string;
+  /**
+   * URL segment for this industry. Leave blank to auto-generate from the title.
+   */
+  slug: string;
+  /**
+   * Leave blank for a top-level industry. Set it to make this a sub-industry (two levels max).
+   */
+  parent?: (number | null) | Industry;
+  /**
+   * Full URL path (auto-computed). Top-level: "slug". Sub-industry: "parent/slug".
+   */
+  path?: string | null;
+  /**
+   * Phosphor icon name the frontend renders on cards (e.g. "Factory", "HeartStraight", "ShoppingCart").
+   */
+  icon?: string | null;
+  /**
+   * Short line for the directory cards/grid.
+   */
+  summary?: string | null;
+  /**
+   * Optional hero image. Falls back to a themed default.
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * One-line hero statement. Optional — an industry-specific default is used if blank.
+   */
+  tagline?: string | null;
+  /**
+   * Optional. Leave blank to use default copy.
+   */
+  overview?: {
+    /**
+     * Large lead sentence.
+     */
+    lead?: string | null;
+    /**
+     * Supporting paragraph.
+     */
+    body?: string | null;
+  };
+  /**
+   * Industry pain points we address. Optional — blank = sensible defaults.
+   */
+  challenges?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Services / solutions for this industry. Optional — blank = default list.
+   */
+  capabilities?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Blank = default stats. Value is free text, e.g. "150%", "3x", "4.8".
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Blank = default industry FAQs.
+   */
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Services to cross-link from this industry page.
+   */
+  relatedServices?: (number | Service)[] | null;
+  /**
+   * Lower numbers show first in the directory.
+   */
+  order?: number | null;
+  /**
+   * Overrides the default <title> and meta description for this page.
+   */
+  seo?: {
+    /**
+     * Meta title (~60 chars). Falls back to the page title.
+     */
+    title?: string | null;
+    /**
+     * Meta description (~155 chars).
+     */
+    description?: string | null;
+    /**
+     * Open Graph / social share image (1200x630).
+     */
+    image?: (number | null) | Media;
+    noIndex?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Marketplace landing pages for e-commerce seller categories (Amazon / Walmart). Add a Title to publish a page; everything else is optional and falls back to premium default copy on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seller-categories".
+ */
+export interface SellerCategory {
+  id: number;
+  /**
+   * e.g. "Jewelry & Accessories".
+   */
+  title: string;
+  /**
+   * Phosphor icon name the frontend renders on cards/hero (e.g. "Diamond", "DeviceMobile", "Heartbeat", "Sparkle", "HouseLine").
+   */
+  icon?: string | null;
+  /**
+   * Short line for the directory/footer cards.
+   */
+  summary?: string | null;
+  /**
+   * Small eyebrow label above the hero, e.g. "Jewelry & Accessories Marketplace Experts".
+   */
+  kicker?: string | null;
+  /**
+   * Large hero statement, e.g. "Grow Your Jewelry Brand on Amazon & Walmart".
+   */
+  heroHeading?: string | null;
+  /**
+   * Supporting hero paragraph.
+   */
+  heroIntro?: string | null;
+  /**
+   * Hero result stats. Optional — blank = default stats. Value is free text, e.g. "180+", "4.2x".
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What we deliver for this category. Optional — blank = default list.
+   */
+  services?:
+    | {
+        title: string;
+        desc: string;
+        /**
+         * Short feature chips under this service.
+         */
+        bullets?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reasons to pick Ativa for this category. Optional — blank = defaults.
+   */
+  whyChoose?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Onboarding-to-growth steps. Optional — blank = default 5 steps.
+   */
+  process?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Niches handled within this category. Optional — blank = defaults.
+   */
+  subcategories?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Keyword chips shown on the page. Optional — blank = defaults.
+   */
+  keywords?:
+    | {
+        term: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Closing call-to-action. Optional — blank = default copy.
+   */
+  cta?: {
+    /**
+     * e.g. "Ready to Make Your Jewelry Brand Shine?"
+     */
+    heading?: string | null;
+    body?: string | null;
+  };
+  /**
+   * Optional. Blank = default category FAQs.
+   */
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * URL segment, e.g. "jewelry-accessories". Leave blank to auto-generate from the title.
+   */
+  slug: string;
+  /**
+   * Lower numbers show first in the directory and footer.
+   */
+  order?: number | null;
+  /**
+   * Overrides the default <title> and meta description for this page.
+   */
+  seo?: {
+    /**
+     * Meta title (~60 chars). Falls back to the page title.
+     */
+    title?: string | null;
+    /**
+     * Meta description (~155 chars).
+     */
+    description?: string | null;
+    /**
+     * Open Graph / social share image (1200x630).
+     */
+    image?: (number | null) | Media;
+    noIndex?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -423,6 +837,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'services';
         value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'locations';
+        value: number | Location;
+      } | null)
+    | ({
+        relationTo: 'industries';
+        value: number | Industry;
+      } | null)
+    | ({
+        relationTo: 'seller-categories';
+        value: number | SellerCategory;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -516,6 +942,13 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   coverImage?: T;
+  author?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        avatar?: T;
+      };
   content?: T;
   bodyHtml?: T;
   publishedAt?: T;
@@ -607,6 +1040,210 @@ export interface ServicesSelect<T extends boolean = true> {
   summary?: T;
   featuredImage?: T;
   content?: T;
+  order?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations_select".
+ */
+export interface LocationsSelect<T extends boolean = true> {
+  city?: T;
+  state?: T;
+  stateCode?: T;
+  service?: T;
+  title?: T;
+  slug?: T;
+  heroImage?: T;
+  tagline?: T;
+  overview?:
+    | T
+    | {
+        lead?: T;
+        body?: T;
+      };
+  areasServed?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  features?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  order?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries_select".
+ */
+export interface IndustriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  parent?: T;
+  path?: T;
+  icon?: T;
+  summary?: T;
+  heroImage?: T;
+  tagline?: T;
+  overview?:
+    | T
+    | {
+        lead?: T;
+        body?: T;
+      };
+  challenges?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  capabilities?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  relatedServices?: T;
+  order?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seller-categories_select".
+ */
+export interface SellerCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  icon?: T;
+  summary?: T;
+  kicker?: T;
+  heroHeading?: T;
+  heroIntro?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  services?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        bullets?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  whyChoose?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  process?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  subcategories?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  keywords?:
+    | T
+    | {
+        term?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+      };
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  slug?: T;
   order?: T;
   seo?:
     | T

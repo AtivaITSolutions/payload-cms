@@ -121,12 +121,14 @@ Other APIs are available too: GraphQL at `/api/graphql`, and `?locale=`, `?draft
 ## 7. Day-to-day commands
 
 ```bash
+cd /www/docker/payload-cms
 # Deploy new code / schema
 git pull && docker compose up -d --build
 
-# Logs / restart
+# Logs / restart / status
 docker compose logs -f payload
 docker compose restart payload
+docker compose ps
 
 # Database backup (run nightly via aaPanel → Cron → Shell script)
 docker exec payload-postgres pg_dump -U payload payload | gzip > /www/backup/payload_$(date +%F).sql.gz

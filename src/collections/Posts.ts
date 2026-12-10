@@ -18,6 +18,16 @@ export const Posts: CollectionConfig = {
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
     { name: 'excerpt', type: 'textarea' },
     { name: 'coverImage', type: 'upload', relationTo: 'media' },
+    {
+      name: 'author',
+      type: 'group',
+      admin: { description: 'Shown on the post card and article. Leave blank to fall back to the Ativa brand author.' },
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'role', type: 'text', defaultValue: 'Editor' },
+        { name: 'avatar', type: 'upload', relationTo: 'media' },
+      ],
+    },
     { name: 'content', type: 'richText', admin: { description: 'Rich text body for posts written here.' } },
     {
       name: 'bodyHtml',

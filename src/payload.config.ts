@@ -11,6 +11,9 @@ import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Pages } from './collections/Pages'
 import { Services } from './collections/Services'
+import { Locations } from './collections/Locations'
+import { Industries } from './collections/Industries'
+import { SellerCategories } from './collections/SellerCategories'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
 // Production applies these migrations automatically on container start.
@@ -35,7 +38,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Posts, Pages, Services],
+  collections: [Users, Media, Posts, Pages, Services, Locations, Industries, SellerCategories],
   globals: [Header, Footer],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
