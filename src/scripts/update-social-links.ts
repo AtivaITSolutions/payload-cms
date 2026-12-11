@@ -15,7 +15,7 @@ import config from '@payload-config'
 
 // Canonical public profile URLs. LinkedIn's ?viewAsMember=true is an
 // admin-only view param, dropped here for a clean public link.
-const SOCIAL: { platform: string; url: string }[] = [
+const SOCIAL: { platform: 'github' | 'facebook' | 'twitter' | 'linkedin' | 'instagram' | 'youtube'; url: string }[] = [
   { platform: 'facebook', url: 'https://www.facebook.com/ativabiz.net' },
   { platform: 'instagram', url: 'https://www.instagram.com/ativait_solutions' },
   { platform: 'youtube', url: 'https://www.youtube.com/@AtivaITSolutions' },
